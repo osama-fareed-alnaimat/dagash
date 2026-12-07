@@ -685,3 +685,28 @@ describe('player offers a price to the banker', () => {
     expect(s.phase).toBe('SHOWDOWN');
   });
 });
+
+// ------------------------------------------------------------------ the banker offers a price to each player (default)
+
+describe('banker offers a price to each player', () => {
+  it('the banker opens; the player accepts or counter-offers until one side accepts', () => {
+    let { s, now } = setupDefault(3, { priceBy: 'bankerOffer' });
+    s = give(s, { p0: C(14, 'S'), p1: C(10, 'C'), p2: C(11, 'H') });
+    expect(getView(s, 'p0', now).allowed.offer).toEqual({ min: 100, max: 10_000 });
+    expect(getView(s, 'p0', now).allowed.dagashAll).not.toBeNull();
+    expect(getView(s, 'p1', now).allowed.offer).toBeNull();
+    expect(applyAction(s, 'p1', { type: 'OFFER', amount: 500 }, now).error).toBe('err.notYourTurn');
+    s = act(s, 'p0', { type: 'OFFER', amount: 2000 }, now);
+    expect(s.duel!.awaiting).toBe('target');
+    s = act(s, 'p1', { type: 'OFFER', amount: 800 }, now); // player counters
+    expect(s.duel!.awaiting).toBe('banker');
+    s = act(s, 'p0', { type: 'ACCEPT' }, now); // banker: Dagash at 800
+    expect(s.phase).toBe('SHOWDOWN');
+    expect(chips(s, 'p1')).toBe(9_200);
+    expect(chips(s, 'p0')).toBe(15_800);
+  });
+
+  it('is the default rule', () => {
+    expect(DEFAULT_CONFIG.priceBy).toBe('bankerOffer');
+  });
+});

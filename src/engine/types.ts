@@ -54,10 +54,11 @@ export interface GameConfig {
   baseBet: number;
   /**
    * Who names the price of each duel:
-   * 'player' = each player offers a price; banker and player counter-offer until one accepts, then cards are shown;
+   * 'bankerOffer' = the banker offers each player a price; they counter-offer until one accepts, then cards are shown;
+   * 'player' = the same negotiation, but the player makes the first offer;
    * 'banker' = the banker names the price (Dagash / Pass) and the player accepts, raises or folds.
    */
-  priceBy: 'player' | 'banker';
+  priceBy: 'bankerOffer' | 'player' | 'banker';
   /** Lowest card rank in the deck (10 = only 10 J Q K A, 20 cards; 2 = full 52-card deck). */
   minRank: number;
   /** Cards dealt to each player every round (the best card counts). 1–4. */

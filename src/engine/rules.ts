@@ -356,6 +356,16 @@ function deal(s: GameState, now: number): void {
   s.timerTotal = s.config.dealMs;
 }
 
+/** Negotiation modes: a price is offered and countered until one side accepts. */
+function isNegotiation(s: GameState): boolean {
+  return s.config.priceBy !== 'banker';
+}
+
+/** Who makes the first offer of a duel: the banker ('bankerOffer') or the player ('player'). */
+function openerId(s: GameState): string | undefined {
+  return s.config.priceBy === 'player' ? s.queue[s.queueIndex] : (s.bankerId ?? undefined);
+}
+
 function currentTarget(s: GameState): Player | undefined {
   return getPlayer(s, s.queue[s.queueIndex]);
 }
@@ -379,6 +389,11 @@ function nextTarget(s: GameState, now: number): void {
       banker.status = 'idle';
       target.status = 'thinking';
       startTimer(s, target.id, now);
+    } else if (s.config.priceBy === 'bankerOffer') {
+      // The banker offers this player a price.
+      banker.status = 'thinking';
+      target.status = 'challenged';
+      startTimer(s, banker.id, now);
     } else {
       banker.status = 'thinking';
       target.status = 'challenged';
@@ -649,7 +664,7 @@ export function applyAction(
     }
 
     case 'OFFER': {
-      if (state.config.priceBy !== 'player') return fail(state, 'err.invalid');
+      if (!isNegotiation(state)) return fail(state, 'err.invalid');
       // Counter-offer during the negotiation.
       if (state.phase === 'RESPONSE' && state.duel?.offer && !state.group) {
         const awaitingId = state.duel.awaiting === 'target' ? state.duel.targetId : state.bankerId;
@@ -671,20 +686,22 @@ export function applyAction(
         return { state: bump(s) };
       }
       if (state.phase !== 'DAGASH') return fail(state, 'err.phase');
-      if (playerId !== state.queue[state.queueIndex]) return fail(state, 'err.notYourTurn');
+      if (playerId !== openerId(state)) return fail(state, 'err.notYourTurn');
       const range = dagashRange(state);
       if (!range) return fail(state, 'err.noChips');
       const s = clone(state);
       const banker = getPlayer(s, s.bankerId)!;
       const target = currentTarget(s)!;
       const bet = clampAmount(action.amount, range);
-      // No raises: the banker only approves or refuses the offered price.
-      s.duel = { targetId: target.id, bet, prevBet: range.min, raises: s.config.maxRaises, awaiting: 'banker', cap: range.max, offer: true, offers: 1 };
-      target.status = 'challenged';
-      banker.status = 'thinking';
-      log(s, 'log.offer', { a: target.name, n: bet });
+      // The other side now accepts the price or counter-offers (no raises in a negotiation).
+      const bankerOpens = playerId === s.bankerId;
+      s.duel = { targetId: target.id, bet, prevBet: range.min, raises: s.config.maxRaises, awaiting: bankerOpens ? 'target' : 'banker', cap: range.max, offer: true, offers: 1 };
+      const answering = bankerOpens ? target : banker;
+      (bankerOpens ? banker : target).status = 'idle';
+      answering.status = 'thinking';
+      log(s, bankerOpens ? 'log.bankerOffer' : 'log.offer', bankerOpens ? { a: banker.name, b: target.name, n: bet } : { a: target.name, n: bet });
       s.phase = 'RESPONSE';
-      startTimer(s, banker.id, now);
+      startTimer(s, answering.id, now);
       return { state: bump(s) };
     }
 
@@ -692,7 +709,7 @@ export function applyAction(
     case 'PASS': {
       // A negotiation cannot be refused: it ends only when one side accepts a price.
       if (state.phase === 'RESPONSE' && state.duel?.offer) return fail(state, 'err.invalid');
-      if (state.config.priceBy === 'player') return fail(state, 'err.invalid');
+      if (isNegotiation(state)) return fail(state, 'err.invalid');
       if (state.phase !== 'DAGASH') return fail(state, 'err.phase');
       if (playerId !== state.bankerId) return fail(state, 'err.notYourTurn');
       if (action.targetId !== state.queue[state.queueIndex]) return fail(state, 'err.invalid');
@@ -932,12 +949,13 @@ export function tick(state: GameState, now: number, rng: Rng = cryptoRandom): Ga
     case 'DAGASH': {
       const banker = state.bankerId!;
       const targetId = state.queue[state.queueIndex];
-      if (cfg.priceBy === 'player') {
-        // The player did not offer a price in time: the minimum price is offered for them.
-        if (!cfg.useTimer && getPlayer(state, targetId)?.connected !== false) return state;
+      if (cfg.priceBy !== 'banker') {
+        // The opener did not offer a price in time: the minimum price is offered for them.
+        const opener = openerId(state)!;
+        if (!cfg.useTimer && getPlayer(state, opener)?.connected !== false) return state;
         const withLog = clone(state);
-        log(withLog, 'log.timeout', { a: nameOf(state, targetId) });
-        return applyAction(withLog, targetId, { type: 'OFFER' }, now, rng).state;
+        log(withLog, 'log.timeout', { a: nameOf(state, opener) });
+        return applyAction(withLog, opener, { type: 'OFFER' }, now, rng).state;
       }
       // Without a timer only a disconnected banker is auto-played.
       if (!cfg.useTimer && getPlayer(state, banker)?.connected !== false) return state;
@@ -1022,8 +1040,8 @@ export function allowedActions(s: GameState, viewerId: string): AllowedActions {
     a.nextRound = s.phase === 'ROUND_END';
     a.newGame = s.phase === 'GAME_OVER';
   }
-  if (s.phase === 'DAGASH' && s.config.priceBy === 'player') {
-    if (viewerId === s.queue[s.queueIndex]) a.offer = dagashRange(s);
+  if (s.phase === 'DAGASH' && isNegotiation(s)) {
+    if (viewerId === openerId(s)) a.offer = dagashRange(s);
     if (viewerId === s.bankerId) a.dagashAll = dagashAllRange(s);
   } else if (s.phase === 'DAGASH' && viewerId === s.bankerId) {
     const target = s.queue[s.queueIndex];

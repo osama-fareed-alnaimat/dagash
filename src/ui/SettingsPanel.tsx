@@ -11,6 +11,7 @@ type SelectKey = 'priceBy' | 'bankerSelection' | 'targetWinPays' | 'tieRule' | '
 const NUMBERS: NumKey[] = ['hostStartingChips', 'startingChips', 'sweepMultiplier', 'baseBet', 'winTarget', 'winMultiplier', 'minRank', 'cardsPerPlayer', 'maxRaises', 'raiseMultiplier', 'decisionSeconds', 'maxPlayers'];
 const SELECTS: Record<SelectKey, { value: string; label: string }[]> = {
   priceBy: [
+    { value: 'bankerOffer', label: 'cfg.opt.bankerOffer' },
     { value: 'player', label: 'cfg.opt.player' },
     { value: 'banker', label: 'cfg.opt.banker' },
   ],

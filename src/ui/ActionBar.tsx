@@ -154,7 +154,9 @@ export default function ActionBar({ client, view, phaseSecondsLeft }: Props) {
     text =
       view.config.priceBy === 'player'
         ? t('game.playerOffering', { a: name(view.bankerId), b: name(view.currentTargetId) })
-        : t('game.bankerDeciding', { a: name(view.bankerId), b: name(view.currentTargetId) });
+        : view.config.priceBy === 'bankerOffer'
+          ? t('game.bankerOffering', { a: name(view.bankerId), b: name(view.currentTargetId) })
+          : t('game.bankerDeciding', { a: name(view.bankerId), b: name(view.currentTargetId) });
   else if (view.phase === 'RESPONSE' && view.duel)
     text = t('game.waitingFor', { a: name(view.duel.awaiting === 'target' ? view.duel.targetId : view.bankerId) });
 
@@ -209,20 +211,32 @@ function MyTurn({
     );
   }
 
-  // Player: offer a price to the banker.
+  // First offer of the duel: the banker offers a player a price (or, in 'player' mode, the player offers the banker).
   if (offerRange) {
+    const iAmBanker = view.you === view.bankerId;
     return (
       <div className="flex flex-col gap-2.5">
         <p className="text-center text-sm">
-          <span className="font-semibold text-gold">{t('game.yourTurn')}</span> {t('game.offerPrompt', { a: name(view.bankerId) })}
+          <span className="font-semibold text-gold">{t('game.yourTurn')}</span>{' '}
+          {iAmBanker ? t('game.bankerOfferPrompt', { a: name(view.currentTargetId) }) : t('game.offerPrompt', { a: name(view.bankerId) })}
         </p>
         <BetPicker range={offerRange} value={amount} onChange={setAmount} pot={offerRange.min * 2} />
-        <ActionButton
-          kind="primary"
-          label={t('game.offerBtn')}
-          amount={fmt(clampTo(amount, offerRange))}
-          onClick={() => act({ type: 'OFFER', amount: clampTo(amount, offerRange) }, 'chip')}
-        />
+        <div className={`grid gap-2 ${allRange ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {allRange && (
+            <ActionButton
+              kind="danger"
+              label={t('game.dagashAllBtn')}
+              amount={fmt(clampTo(amount, allRange))}
+              onClick={() => act({ type: 'DAGASH_ALL', amount: clampTo(amount, allRange) }, 'dagash')}
+            />
+          )}
+          <ActionButton
+            kind="primary"
+            label={t('game.offerBtn')}
+            amount={fmt(clampTo(amount, offerRange))}
+            onClick={() => act({ type: 'OFFER', amount: clampTo(amount, offerRange) }, 'chip')}
+          />
+        </div>
       </div>
     );
   }

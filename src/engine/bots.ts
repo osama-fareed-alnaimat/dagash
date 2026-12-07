@@ -31,7 +31,12 @@ export function botDecision(view: GameView, rng: () => number = Math.random): Ga
     return { type: 'OFFER', amount: want };
   }
 
-  // Player: offer the banker a price (stronger hand → higher price).
+  // Banker with a very strong card: sometimes "Dagash all" instead of one-by-one offers.
+  if (a.dagashAll && a.offer && strength + luck > 0.85 && rng() < 0.5) {
+    return { type: 'DAGASH_ALL', amount: sizeBet(a.dagashAll, strength, rng) };
+  }
+
+  // First offer of a duel (stronger hand → higher price).
   if (a.offer) return { type: 'OFFER', amount: sizeBet(a.offer, strength + luck, rng) };
 
   // Banker: challenge with good cards (and sometimes as a bluff).

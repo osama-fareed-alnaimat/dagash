@@ -214,7 +214,9 @@ export default function Table({ client, snap, onLeave }: Props) {
                 <span className="text-xs text-white/70">
                   {view.config.priceBy === 'player'
                     ? t('game.playerOffering', { a: name(view.bankerId), b: name(view.currentTargetId) })
-                    : t('game.bankerDeciding', { a: name(view.bankerId), b: name(view.currentTargetId) })}
+                    : view.config.priceBy === 'bankerOffer'
+                      ? t('game.bankerOffering', { a: name(view.bankerId), b: name(view.currentTargetId) })
+                      : t('game.bankerDeciding', { a: name(view.bankerId), b: name(view.currentTargetId) })}
                 </span>
               )}
               {view.duel && (view.phase === 'RESPONSE' || view.phase === 'SHOWDOWN') && duelTarget && (

@@ -13,7 +13,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   startingChips: 10_000,
   hostStartingChips: 15_000,
   bankerSelection: 'richest',
-  priceBy: 'player',
+  priceBy: 'bankerOffer',
   targetWinPays: 'doubleChips',
   sweepMultiplier: 2,
   baseBet: 100,
@@ -61,7 +61,7 @@ export const CONFIG_LIMITS: Partial<Record<keyof GameConfig, [number, number]>> 
 const ENUMS: Partial<Record<keyof GameConfig, readonly string[]>> = {
   tieRule: ['suit', 'push'],
   bankerSelection: ['richest', 'rotate'],
-  priceBy: ['player', 'banker'],
+  priceBy: ['bankerOffer', 'player', 'banker'],
   targetWinPays: ['doubleChips', 'bet'],
   bankerTimeoutAction: ['pass', 'dagash'],
   challengedTimeoutAction: ['fold', 'accept'],

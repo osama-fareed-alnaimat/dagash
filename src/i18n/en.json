@@ -177,7 +177,7 @@
   "howto.s3.title": "Ante and deal",
   "howto.s3.body": "The deck has only 20 cards: 10, J, Q, K and A in four suits. Everyone except the banker puts the ante (100) on the table, then every player gets 4 random secret cards. Your best card is the one that counts.",
   "howto.s4.title": "Dagash or Pass",
-  "howto.s4.body": "One by one, each player offers the banker a price (from the ante up to all-in). The banker sees the offer and either presses Dagash (accepts the price and the cards are shown) or makes a counter-offer. The player can approve the counter-offer or counter again — until one side accepts. Every duel ends with a winner. At the start of a round the banker can instead \"Dagash all\": one price for everybody at once.",
+  "howto.s4.body": "The banker goes round the table and offers each player a price (from the ante up to all-in). The player either approves — the cards are shown at that price — or makes a counter-offer. The banker can press Dagash on the counter-offer or counter again, until one side accepts. Every duel ends with a winner. At the start of a round the banker can instead \"Dagash all\": one price for everybody at once.",
   "howto.s5.title": "Answer the challenge",
   "howto.s5.body": "In a \"Dagash all\" each player can only Accept or Fold (lose only the ante). The host can switch the game to the old style in the lobby, where the banker names the price and players can accept, raise or fold.",
   "howto.s6.title": "Showdown",
@@ -227,5 +227,9 @@
   "cfg.opt.banker": "The banker (Dagash / Pass)",
   "game.counterBtn": "Counter-offer",
   "log.counter": "{a} counter-offered {n}",
-  "log.approveBanker": "{a} dagashed at {n}"
+  "log.approveBanker": "{a} dagashed at {n}",
+  "game.bankerOfferPrompt": "Offer {a} a price",
+  "game.bankerOffering": "{a} is setting a price for {b}",
+  "log.bankerOffer": "{a} offered {b} {n}",
+  "cfg.opt.bankerOffer": "The banker offers, then negotiate"
 }
