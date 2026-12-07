@@ -27,6 +27,7 @@ import {
   type JoinRejectReason,
   parseGuestMessage,
   PEER_OPTIONS,
+  iceReady,
   peerIdFor,
   PING_INTERVAL_MS,
   PROTOCOL_VERSION,
@@ -182,6 +183,11 @@ export class HostClient extends BaseClient implements GameClient {
     if (this.destroyed) return;
     this.openAttempts += 1;
     this.update({ status: 'connecting', error: null });
+    void iceReady.then(() => this.createPeer());
+  }
+
+  private createPeer(): void {
+    if (this.destroyed) return;
     const peer = new Peer(peerIdFor(this.code), PEER_OPTIONS);
     this.peer = peer;
 

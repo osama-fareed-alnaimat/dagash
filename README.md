@@ -204,3 +204,13 @@ src/
 | "Room not found" | Check the code. The host must have the game open. |
 | "Room is full" | The table has 5 seats. During a game, newcomers watch and play from the next round if a seat is free. |
 | No sound | Tap anywhere first (browsers only play sound after you interact), and check the 🔊 button. |
+
+## Playing across different networks (TURN relay)
+
+If a friend gets **"Connection timed out"**, your two devices could not find a direct route
+(common on mobile data or strict routers). Add a free TURN relay:
+
+1. Sign up at https://www.metered.ca/ (free plan) → **TURN Server** → copy the credentials API URL.
+2. Create a file `.env.local` in the project folder (see `.env.example`):
+   `VITE_TURN_API_URL=https://YOUR-APP.metered.live/api/v1/turn/credentials?apiKey=YOUR_KEY`
+3. Run `npm run deploy`.

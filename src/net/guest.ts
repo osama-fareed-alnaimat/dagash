@@ -13,6 +13,7 @@ import {
   DISCONNECT_AFTER_MS,
   HOST_GONE_AFTER_MS,
   PEER_OPTIONS,
+  iceReady,
   peerIdFor,
   PING_INTERVAL_MS,
   PROTOCOL_VERSION,
@@ -23,7 +24,7 @@ const TAB_ID_KEY = 'dagash.tabPlayerId';
 const ACTIVE_ROOM_KEY = 'dagash.activeRoom';
 const roomKey = (code: string) => `dagash.room.${code}`;
 /** How long to wait for the first connection before showing an error. */
-const FIRST_CONNECT_TIMEOUT_MS = 15_000;
+const FIRST_CONNECT_TIMEOUT_MS = 25_000;
 
 /** Room code this tab was playing in (used to rejoin after a refresh). */
 export function activeGuestRoom(): string | null {
@@ -72,6 +73,11 @@ export class GuestClient extends BaseClient implements GameClient {
   // ------------------------------------------------------------ connection
 
   private connect(): void {
+    if (this.destroyed) return;
+    void iceReady.then(() => this.connectNow());
+  }
+
+  private connectNow(): void {
     if (this.destroyed) return;
     this.update({ status: this.joined ? 'reconnecting' : 'connecting', error: null });
     if (!this.peer || this.peer.destroyed) {

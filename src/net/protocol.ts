@@ -17,17 +17,51 @@ export const DISCONNECT_AFTER_MS = 10_000;
 export const HOST_GONE_AFTER_MS = 60_000;
 export const MAX_CHAT_LENGTH = 200;
 
-/** Public STUN servers (Google) used to find a direct route between devices. */
+/**
+ * ICE servers. STUN finds a direct route between devices; TURN relays the traffic when a direct
+ * route is impossible (mobile data, strict routers). Without a working TURN server, players on
+ * different networks often cannot connect at all.
+ *
+ * TURN is set at build time (see .env.example):
+ *   VITE_TURN_API_URL      – a URL returning a JSON array of ICE servers (e.g. Metered's credentials API)
+ *   VITE_TURN_URLS         – comma-separated turn: URLs, with VITE_TURN_USERNAME / VITE_TURN_CREDENTIAL
+ */
+const ICE_SERVERS: RTCIceServer[] = [
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+];
+
 export const PEER_OPTIONS = {
   debug: 1,
-  config: {
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
-    ],
-  },
+  config: { iceServers: ICE_SERVERS },
 };
+
+const env = import.meta.env as Record<string, string | undefined>;
+
+async function loadIceServers(): Promise<void> {
+  const urls = env.VITE_TURN_URLS?.split(',').map((u) => u.trim()).filter(Boolean);
+  if (urls?.length) {
+    ICE_SERVERS.push({ urls, username: env.VITE_TURN_USERNAME, credential: env.VITE_TURN_CREDENTIAL });
+  }
+  const api = env.VITE_TURN_API_URL;
+  if (api) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const res = await fetch(api, { signal: ctrl.signal });
+      clearTimeout(timer);
+      const list = (await res.json()) as RTCIceServer[];
+      if (Array.isArray(list)) ICE_SERVERS.push(...list.filter((x) => x && x.urls));
+    } catch {
+      // No relay this time: direct connections still work on most networks.
+    }
+  }
+}
+
+/** Resolves once the TURN servers are known. Create Peers only after this. */
+export const iceReady: Promise<void> = typeof window === 'undefined' ? Promise.resolve() : loadIceServers();
+
+/** True when a relay server is configured (used for a better error hint). */
+export const hasTurn = (): boolean => ICE_SERVERS.some((s) => [s.urls].flat().some((u) => String(u).startsWith('turn')));
 
 export function makeRoomCode(): string {
   const buf = new Uint32Array(CODE_LENGTH);
