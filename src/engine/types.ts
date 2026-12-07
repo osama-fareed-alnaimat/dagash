@@ -48,7 +48,11 @@ export interface GameConfig {
   bankerSelection: 'richest' | 'rotate';
   /** In a "Dagash all", a player who beats the banker: 'doubleChips' = all their chips x2; 'bet' = wins the bet x winMultiplier. */
   targetWinPays: 'doubleChips' | 'bet';
-  /** "Dagash all": if every player accepts and the banker beats them all, the banker's chips are multiplied by this (1 = off). */
+  /**
+   * The banker "bought" every player of the round and beat them all (one by one, or in
+   * a "Dagash all" where everyone accepted): the banker's remaining chips are multiplied
+   * by this (1 = off).
+   */
   sweepMultiplier: number;
   /** Ante each non-banker pays every round (also the starting duel bet). */
   baseBet: number;

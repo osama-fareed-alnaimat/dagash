@@ -125,7 +125,8 @@ Import the GitHub repository at <https://vercel.com/new>. Vercel detects Vite au
 5. At the start of a round the banker can instead **Dagash all**: one price for everybody. Each player only Accepts or Folds, then all cards are shown together.
 6. **Showdown:** the best card wins. Order: A K Q J 10; equal ranks: ♠ > ♥ > ♦ > ♣.
    - In a normal duel the winner takes **only the agreed price** and the loser pays it.
-   - **×2 only in "Dagash all":** a player who beats the banker **doubles all their chips**; if **everyone accepts and the banker beats them all**, the banker's chips are **doubled**.
+   - If the banker **deals with every player of the round and beats them all** (one by one, or in a "Dagash all" everyone accepted), the banker's remaining chips are **doubled**.
+   - In a **"Dagash all"**, a player who beats the banker **doubles all their chips**.
 7. The first player with **1,000,000** chips at the end of a round wins. A player with 0 chips becomes a spectator.
 
 The full rules, in Arabic and English, are on the **How to play** screen in the game.
@@ -144,7 +145,7 @@ All rules are in **one object**: `DEFAULT_CONFIG` in [`src/engine/config.ts`](sr
 | `hostStartingChips` | 15000 | Chips the host (session leader, first banker) starts with |
 | `bankerSelection` | `'richest'` | `'richest'` = the player with the most chips is banker; `'rotate'` = clockwise |
 | `targetWinPays` | `'doubleChips'` | In a "Dagash all", a player who beats the banker: `'doubleChips'` = all their chips ×2; `'bet'` = bet × `winMultiplier` |
-| `sweepMultiplier` | 2 | Banker's chips × this after winning a "Dagash all" against everyone (1 = off) |
+| `sweepMultiplier` | 2 | Banker's chips × this after beating every player of the round (one by one or "Dagash all"; 1 = off) |
 | `baseBet` | 100 | Ante, and the smallest dagash bet |
 | `priceBy` | `'bankerOffer'` | `'bankerOffer'` = banker offers, then negotiate; `'player'` = player offers first; `'banker'` = classic Dagash / Pass with raises |
 | `winTarget` | 1000000 | Chips needed to win (checked at the end of each round; 0 = off) |

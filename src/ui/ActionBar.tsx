@@ -113,6 +113,9 @@ export default function ActionBar({ client, view, phaseSecondsLeft }: Props) {
             {view.config.autoNextRound ? t('summary.nextIn', { n: phaseSecondsLeft }) : !a.nextRound ? t('summary.waitHost') : ''}
           </span>
         </div>
+        {view.log.some((e) => e.key === 'log.sweep' && e.id > (view.log.find((x) => x.key === 'log.round' && x.params.n === view.round)?.id ?? 0)) && (
+          <div className="rounded-md bg-gold/15 px-2 py-1 text-center text-sm font-semibold text-gold">{t('game.sweep', { a: name(view.bankerId) })}</div>
+        )}
         <div className="no-scrollbar grid max-h-36 grid-cols-1 gap-1 overflow-y-auto sm:grid-cols-2">
           {rows.map((p) => {
             const net = p.chips - (view.roundStartChips[p.id] ?? p.chips);

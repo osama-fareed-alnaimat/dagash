@@ -710,3 +710,33 @@ describe('banker offers a price to each player', () => {
     expect(DEFAULT_CONFIG.priceBy).toBe('bankerOffer');
   });
 });
+
+// ------------------------------------------------------------------ banker buys and beats everybody one by one
+
+describe('banker beats every player of the round', () => {
+  it('one-by-one: the banker deals with everyone and wins all → remaining chips x2', () => {
+    let { s, now } = setupDefault(3, { priceBy: 'bankerOffer' });
+    s = give(s, { p0: C(14, 'S'), p1: C(10, 'C'), p2: C(11, 'H') });
+    s = act(s, 'p0', { type: 'OFFER', amount: 1000 }, now);
+    s = act(s, 'p1', { type: 'ACCEPT' }, now);
+    s = tick(s, now + 10_000);
+    s = act(s, 'p0', { type: 'OFFER', amount: 2000 }, now + 10_000);
+    s = act(s, 'p2', { type: 'ACCEPT' }, now + 10_000);
+    s = tick(s, now + 20_000);
+    expect(s.phase).toBe('ROUND_END');
+    // 15,000 + 1,000 + 2,000 = 18,000, then x2
+    expect(chips(s, 'p0')).toBe(36_000);
+  });
+
+  it('no bonus if even one player beats the banker', () => {
+    let { s, now } = setupDefault(3, { priceBy: 'bankerOffer' });
+    s = give(s, { p0: C(13, 'S'), p1: C(10, 'C'), p2: C(14, 'H') });
+    s = act(s, 'p0', { type: 'OFFER', amount: 1000 }, now);
+    s = act(s, 'p1', { type: 'ACCEPT' }, now);
+    s = tick(s, now + 10_000);
+    s = act(s, 'p0', { type: 'OFFER', amount: 2000 }, now + 10_000);
+    s = act(s, 'p2', { type: 'ACCEPT' }, now + 10_000);
+    s = tick(s, now + 20_000);
+    expect(chips(s, 'p0')).toBe(15_000 + 1_000 - 2_000);
+  });
+});

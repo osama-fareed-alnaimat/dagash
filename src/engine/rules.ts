@@ -562,6 +562,19 @@ function advanceGroup(s: GameState, now: number): void {
 /** All duels done: show the summary, eliminate broke players, maybe end the game. */
 function finishRound(s: GameState, now: number): void {
   s.duel = null;
+  // One-by-one round: the banker dealt with every player and beat them all → chips multiplied.
+  // (A "Dagash all" already applied its own bonus at its showdown.)
+  const banker = getPlayer(s, s.bankerId);
+  if (
+    banker &&
+    !s.group &&
+    s.config.sweepMultiplier > 1 &&
+    s.queue.length > 0 &&
+    s.queue.every((id) => s.results.some((r) => r.targetId === id && r.outcome === 'bankerWin'))
+  ) {
+    banker.chips *= s.config.sweepMultiplier;
+    log(s, 'log.sweep', { a: banker.name, n: banker.chips });
+  }
   for (const p of s.players) {
     if (p.inRound) p.revealed = true;
     if (p.inRound && p.chips <= 0 && p.role === 'player') {
@@ -572,7 +585,6 @@ function finishRound(s: GameState, now: number): void {
       log(s, 'log.eliminated', { a: p.name });
     }
   }
-  const banker = getPlayer(s, s.bankerId);
   if (banker && banker.status === 'thinking') banker.status = 'idle';
   // Somebody reached the chip target, or only one player still has chips.
   const target = s.config.winTarget;
