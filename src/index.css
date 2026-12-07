@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+
+/* Minimal dark theme: a few flat colours, no gradients. */
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', 'Tahoma', 'Noto Sans Arabic', 'Geeza Pro', system-ui, sans-serif;
+  --color-ink-950: #0f1114;
+  --color-ink-900: #15171b;
+  --color-ink-800: #1b1e23;
+  --color-ink-700: #23262c;
+  --color-ink-600: #2b2f36;
+  --color-ink-500: #363b43;
+  --color-line: #30343c;
+  --color-muted: #8b919c;
+  --color-felt: #1f7a42;
+  --color-felt-dark: #186737;
+  --color-rim: #2a2019;
+  --color-accent: #23a45b;
+  --color-accent-hover: #28b765;
+  --color-danger: #a8262e;
+  --color-danger-hover: #bd2e37;
+  --color-gold: #e3b341;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink-800);
+  color: #eef0f3;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  overflow-x: hidden;
+}
+
+/* The table: flat green felt inside a dark wooden rim. */
+.felt {
+  background: var(--color-felt);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.06),
+    inset 0 0 60px rgba(0, 0, 0, 0.35),
+    0 0 0 14px var(--color-rim),
+    0 0 0 15px #3a2d23,
+    0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Card back: one colour with a thin inner frame. */
+.card-back {
+  background: #b23a3a;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold text-white transition select-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility btn-primary {
+  @apply btn bg-accent hover:bg-accent-hover;
+}
+@utility btn-danger {
+  @apply btn bg-danger hover:bg-danger-hover;
+}
+@utility btn-dark {
+  @apply btn bg-ink-600 hover:bg-ink-500;
+}
+@utility btn-ghost {
+  @apply btn bg-transparent text-muted hover:bg-ink-600 hover:text-white;
+}
+@utility btn-icon {
+  @apply inline-flex h-9 min-w-9 items-center justify-center rounded-md bg-ink-600 px-2 text-sm text-gray-300 transition hover:bg-ink-500 hover:text-white;
+}
+@utility input {
+  @apply w-full rounded-md border border-line bg-ink-950 px-3 py-2.5 text-base text-white outline-none placeholder:text-muted focus:border-accent disabled:opacity-60;
+}
+@utility panel {
+  @apply rounded-lg border border-line bg-ink-700;
+}
+
+/* Range slider (bet size) */
+input[type='range'].bet-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-ink-500);
+  outline: none;
+}
+input[type='range'].bet-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 3px solid #fff;
+  cursor: pointer;
+}
+input[type='range'].bet-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 3px solid #fff;
+  cursor: pointer;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
