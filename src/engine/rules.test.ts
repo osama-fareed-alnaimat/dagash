@@ -471,17 +471,17 @@ describe('default ruleset', () => {
     expect(chips(s, 'p0')).toBe(15_100);
   });
 
-  it('beating the banker doubles ALL the player\'s chips; the banker loses the bet', () => {
+  it('a normal duel pays only the agreed price (no x2)', () => {
     let { s, now } = setupDefault(2);
     s = give(s, { p0: C(10, 'C'), p1: C(14, 'S') });
     s = act(s, 'p0', { type: 'DAGASH', targetId: 'p1', amount: 1000 }, now);
     s = act(s, 'p1', { type: 'ACCEPT' }, now);
-    expect(chips(s, 'p1')).toBe(20_000);
+    expect(chips(s, 'p1')).toBe(11_000);
     expect(chips(s, 'p0')).toBe(14_000);
   });
 
-  it('with targetWinPays = bet, the player wins the bet x2 instead', () => {
-    let { s, now } = setupDefault(2, { targetWinPays: 'bet' });
+  it('winMultiplier can still make normal wins pay more', () => {
+    let { s, now } = setupDefault(2, { winMultiplier: 2 });
     s = give(s, { p0: C(10, 'C'), p1: C(14, 'S') });
     s = act(s, 'p0', { type: 'DAGASH', targetId: 'p1', amount: 1000 }, now);
     s = act(s, 'p1', { type: 'ACCEPT' }, now);
@@ -489,20 +489,20 @@ describe('default ruleset', () => {
     expect(chips(s, 'p0')).toBe(14_000);
   });
 
-  it('the banker winning also gets double', () => {
+  it('the banker winning a normal duel gets the price once', () => {
     let { s, now } = setupDefault(2);
     s = give(s, { p0: C(14, 'S'), p1: C(10, 'C') });
     s = act(s, 'p0', { type: 'DAGASH', targetId: 'p1', amount: 1000 }, now);
     s = act(s, 'p1', { type: 'ACCEPT' }, now);
     expect(chips(s, 'p1')).toBe(9_000);
-    expect(chips(s, 'p0')).toBe(17_000);
+    expect(chips(s, 'p0')).toBe(16_000);
   });
 
   it('reaching the chip target ends the game at the end of the round', () => {
     let { s, now } = setupDefault(3, { winTarget: 18_000 });
     s = give(s, { p0: C(10, 'C'), p1: C(14, 'S'), p2: C(11, 'H') });
-    s = act(s, 'p0', { type: 'DAGASH', targetId: 'p1', amount: 5000 }, now);
-    s = act(s, 'p1', { type: 'ACCEPT' }, now); // p1: (9900 + 100) x 2 = 20000
+    s = act(s, 'p0', { type: 'DAGASH', targetId: 'p1', amount: 9000 }, now);
+    s = act(s, 'p1', { type: 'ACCEPT' }, now); // p1: 10000 + 9000 = 19000
     s = tick(s, now + 10_000); // next target
     expect(s.phase).toBe('DAGASH');
     s = act(s, 'p0', { type: 'PASS', targetId: 'p2' }, now + 10_000);
@@ -522,8 +522,8 @@ describe('banker and Dagash all', () => {
   it('the richest player becomes the banker for the next round', () => {
     let { s, now } = setupDefault(3);
     s = give(s, { p0: C(10, 'C'), p1: C(14, 'S'), p2: C(11, 'H') });
-    s = act(s, 'p0', { type: 'DAGASH', targetId: 'p1', amount: 500 }, now);
-    s = act(s, 'p1', { type: 'ACCEPT' }, now); // p1 doubles to 20,000
+    s = act(s, 'p0', { type: 'DAGASH', targetId: 'p1', amount: 6000 }, now);
+    s = act(s, 'p1', { type: 'ACCEPT' }, now); // p1: 16,000, banker: 9,000
     s = tick(s, now + 10_000);
     s = act(s, 'p0', { type: 'PASS', targetId: 'p2' }, now + 10_000);
     expect(s.phase).toBe('ROUND_END');
@@ -543,8 +543,8 @@ describe('banker and Dagash all', () => {
     s = act(s, 'p2', { type: 'ACCEPT' }, now);
     expect(s.phase).toBe('SHOWDOWN');
     expect(s.group!.bankerWonAll).toBe(true);
-    // 15,000 + 2 x 1,000 x 2 (bets won) = 19,000, then x2
-    expect(chips(s, 'p0')).toBe(38_000);
+    // 15,000 + 2 x 1,000 (bets won) = 17,000, then x2
+    expect(chips(s, 'p0')).toBe(34_000);
     expect(chips(s, 'p1')).toBe(9_000);
     expect(chips(s, 'p2')).toBe(9_000);
     s = tick(s, now + 20_000);
@@ -559,7 +559,7 @@ describe('banker and Dagash all', () => {
     s = act(s, 'p2', { type: 'ACCEPT' }, now);
     expect(s.group!.bankerWonAll).toBe(false);
     expect(chips(s, 'p1')).toBe(9_900);
-    expect(chips(s, 'p0')).toBe(15_000 + 100 + 2_000);
+    expect(chips(s, 'p0')).toBe(15_000 + 100 + 1_000);
   });
 
   it('Dagash all: a player who beats the banker doubles their chips', () => {
@@ -570,7 +570,7 @@ describe('banker and Dagash all', () => {
     s = act(s, 'p2', { type: 'ACCEPT' }, now);
     expect(chips(s, 'p1')).toBe(20_000);
     expect(chips(s, 'p2')).toBe(9_000);
-    expect(chips(s, 'p0')).toBe(15_000 - 1_000 + 2_000);
+    expect(chips(s, 'p0')).toBe(15_000 - 1_000 + 1_000);
     // Everybody sees the banker's card after the group showdown.
     expect(getView(s, 'p2', now).players.find((p) => p.id === 'p0')!.cards[0]).not.toBeNull();
   });
@@ -635,7 +635,7 @@ describe('player offers a price to the banker', () => {
     s = act(s, 'p0', { type: 'ACCEPT' }, now);
     expect(s.phase).toBe('SHOWDOWN');
     expect(chips(s, 'p1')).toBe(7_000);
-    expect(chips(s, 'p0')).toBe(15_000 + 6_000);
+    expect(chips(s, 'p0')).toBe(15_000 + 3_000);
   });
 
   it('banker and player counter-offer until one accepts; refusing is not possible', () => {
@@ -651,7 +651,7 @@ describe('player offers a price to the banker', () => {
     expect(s.duel!.awaiting).toBe('banker');
     s = act(s, 'p0', { type: 'ACCEPT' }, now); // banker: Dagash at 1,500
     expect(s.phase).toBe('SHOWDOWN');
-    expect(chips(s, 'p1')).toBe(20_000); // beat the banker → chips x2
+    expect(chips(s, 'p1')).toBe(11_500); // only the agreed price, no x2
     expect(chips(s, 'p0')).toBe(15_000 - 1_500);
   });
 

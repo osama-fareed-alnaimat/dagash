@@ -123,10 +123,9 @@ Import the GitHub repository at <https://vercel.com/new>. Vercel detects Vite au
 3. The deck has only **20 cards: 10, J, Q, K, A**. Every round each player gets **4 random hidden cards**; the best card counts.
 4. The banker goes round the table and offers each player a price: **Pass** (the ante is returned) or **Dagash** with a bet the banker chooses. The player can **Accept**, **Raise** (any amount, at least double) or **Fold** (lose only the ante), and the banker can raise back — at most 2 raises per duel.
 5. At the start of a round the banker can instead **Dagash all**: one price for everybody. Each player only Accepts or Folds, then all cards are shown together.
-6. **Showdown:** the higher card wins. Order: A K Q J 10; equal ranks: ♠ > ♥ > ♦ > ♣.
-   - A player who beats the banker **doubles all their chips**; the banker loses the bet.
-   - If the banker wins, the banker gets **twice the bet** (the loser pays it once).
-   - If **everyone accepts a "Dagash all" and the banker beats them all**, the banker's chips are **doubled**.
+6. **Showdown:** the best card wins. Order: A K Q J 10; equal ranks: ♠ > ♥ > ♦ > ♣.
+   - In a normal duel the winner takes **only the agreed price** and the loser pays it.
+   - **×2 only in "Dagash all":** a player who beats the banker **doubles all their chips**; if **everyone accepts and the banker beats them all**, the banker's chips are **doubled**.
 7. The first player with **1,000,000** chips at the end of a round wins. A player with 0 chips becomes a spectator.
 
 The full rules, in Arabic and English, are on the **How to play** screen in the game.
@@ -144,11 +143,11 @@ All rules are in **one object**: `DEFAULT_CONFIG` in [`src/engine/config.ts`](sr
 | `startingChips` | 10000 | Chips each player starts with |
 | `hostStartingChips` | 15000 | Chips the host (session leader, first banker) starts with |
 | `bankerSelection` | `'richest'` | `'richest'` = the player with the most chips is banker; `'rotate'` = clockwise |
-| `targetWinPays` | `'doubleChips'` | Player beats banker: `'doubleChips'` = all their chips ×2; `'bet'` = bet × `winMultiplier` |
+| `targetWinPays` | `'doubleChips'` | In a "Dagash all", a player who beats the banker: `'doubleChips'` = all their chips ×2; `'bet'` = bet × `winMultiplier` |
 | `sweepMultiplier` | 2 | Banker's chips × this after winning a "Dagash all" against everyone (1 = off) |
 | `baseBet` | 100 | Ante, and the smallest dagash bet |
 | `winTarget` | 1000000 | Chips needed to win (checked at the end of each round; 0 = off) |
-| `winMultiplier` | 2 | The banker (or a player, with `targetWinPays: 'bet'`) receives the bet times this; the loser pays it once |
+| `winMultiplier` | 1 | A normal duel's winner receives the agreed price times this (1 = just the price); the loser pays it once |
 | `minRank` | 10 | Lowest card in the deck (10 = 10 J Q K A, 20 cards; 2 = full 52-card deck) |
 | `cardsPerPlayer` | 4 | 1–4 cards each round; the best card counts |
 | `tieRule` | `'suit'` | `'suit'` = ♠>♥>♦>♣ decides equal ranks; `'push'` = equal ranks return the bet |

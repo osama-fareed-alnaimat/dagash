@@ -46,7 +46,7 @@ export interface GameConfig {
   hostStartingChips: number;
   /** 'richest' = the player with the most chips is the banker each round; 'rotate' = clockwise. */
   bankerSelection: 'richest' | 'rotate';
-  /** A player who beats the banker: 'doubleChips' = all their chips x2; 'bet' = wins the bet x winMultiplier. */
+  /** In a "Dagash all", a player who beats the banker: 'doubleChips' = all their chips x2; 'bet' = wins the bet x winMultiplier. */
   targetWinPays: 'doubleChips' | 'bet';
   /** "Dagash all": if every player accepts and the banker beats them all, the banker's chips are multiplied by this (1 = off). */
   sweepMultiplier: number;

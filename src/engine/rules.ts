@@ -449,13 +449,17 @@ function settleDoubleChips(s: GameState, target: Player, bet: number): void {
   s.results.push({ targetId: target.id, outcome: 'targetWin', amount: target.chips - before, bet });
 }
 
-/** Compare cards of one player against the banker and pay out. Returns the winner. */
-function resolveDuel(s: GameState, target: Player, bet: number): 'banker' | 'target' | 'push' {
+/**
+ * Compare cards of one player against the banker and pay out. Returns the winner.
+ * A normal duel pays the agreed price (x winMultiplier, default 1). Only in a
+ * "Dagash all" (inGroup) does a player who beats the banker double all their chips.
+ */
+function resolveDuel(s: GameState, target: Player, bet: number, inGroup = false): 'banker' | 'target' | 'push' {
   const banker = getPlayer(s, s.bankerId)!;
   const cmp = compareHands(target.cards, banker.cards, s.config.tieRule);
   target.revealed = true;
   if (cmp > 0) {
-    if (s.config.targetWinPays === 'doubleChips') {
+    if (inGroup && s.config.targetWinPays === 'doubleChips') {
       settleDoubleChips(s, target, bet);
       log(s, 'log.doubled', { a: target.name, b: banker.name, n: target.chips });
     } else {
@@ -523,7 +527,7 @@ function advanceGroup(s: GameState, now: number): void {
   for (const id of g.accepted) {
     const target = getPlayer(s, id)!;
     const bet = Math.max(Math.min(target.ante, duelCap(s, id)), Math.min(g.bet, duelCap(s, id)));
-    if (resolveDuel(s, target, bet) !== 'banker') wonAll = false;
+    if (resolveDuel(s, target, bet, true) !== 'banker') wonAll = false;
   }
   // The banker bought everybody: their chips are multiplied.
   if (wonAll && s.config.sweepMultiplier > 1) {

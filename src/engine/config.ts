@@ -22,7 +22,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   tieRule: 'suit',
   maxRaises: 2,
   raiseMultiplier: 2,
-  winMultiplier: 2,
+  winMultiplier: 1,
   winTarget: 1_000_000,
   useTimer: false,
   decisionSeconds: 20,
